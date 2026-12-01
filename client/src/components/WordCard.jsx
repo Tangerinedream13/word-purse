@@ -17,7 +17,7 @@ export default function WordCard({ word, onUpvote }) {
       setLocalUpvotes(v => v + 1)
       setVoted(true)
       onUpvote?.()
-    } catch (_) {
+    } catch {
       // silent fail
     } finally {
       setUpvoting(false)

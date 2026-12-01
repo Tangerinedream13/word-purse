@@ -6,29 +6,35 @@ import { getWord, upvoteWord } from "../api/words"
 export default function WordDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [word, setWord] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  // Tagged with the id it was fetched for, so a stale result never shows for a different word.
+  const [result, setResult] = useState(null) // { id, word, error }
   const [voted, setVoted] = useState(false)
   const [upvoting, setUpvoting] = useState(false)
 
   useEffect(() => {
-    setLoading(true)
+    let ignore = false
     getWord(id)
-      .then(setWord)
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false))
+      .then(w => { if (!ignore) setResult({ id, word: w, error: null }) })
+      .catch(e => { if (!ignore) setResult({ id, word: null, error: e.message }) })
+    return () => { ignore = true }
   }, [id])
+
+  const loading = result?.id !== id
+  const word = result?.word
+  const error = result?.error
 
   async function handleUpvote() {
     if (voted || upvoting) return
     setUpvoting(true)
     try {
       const updated = await upvoteWord(id)
-      setWord(updated)
+      setResult({ id, word: updated, error: null })
       setVoted(true)
-    } catch (_) {}
-    setUpvoting(false)
+    } catch {
+      // leave the count as is if the upvote fails
+    } finally {
+      setUpvoting(false)
+    }
   }
 
   if (loading) {
