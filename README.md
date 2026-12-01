@@ -1,78 +1,63 @@
 # 👜 Word Purse
 
-🌐 **Live at [www.wordpurse.com](https://wordpurse.com)**
+**A stylish little home for invented words.** Live at **[wordpurse.com](https://wordpurse.com)**.
 
-**A stylish little home for invented words.**
+![The Word Purse home page: a glossy orange hero reading "Words worth carrying." beside an illustrated purse](docs/screenshot.jpg)
 
-Part dictionary, part idea archive, part community bookshelf for language that doesn't exist yet — except in our heads.
+Part dictionary, part idea archive, part community bookshelf for language that doesn't exist yet, except in our heads. Coin a word, define it, use it in a sentence, tell its origin story, and browse what everyone else has invented.
 
-Add original words, define them, share example sentences and origin stories, and browse creative language from other people.
+Word Purse is for the words that deserve to be *carried*, *saved*, and *shown off*. It's for word collectors, whimsical thinkers, niche jokesters, poetic friends, people with very specific feelings, and anyone whose brain casually invents vocabulary.
 
----
-
-## What It Is
-
-Word Purse is for the words that deserve to be *carried*, *saved*, and *shown off*:
-
-- word collectors
-- whimsical thinkers
-- niche jokesters
-- poetic friends
-- people with very specific feelings
-- anyone whose brain casually invents vocabulary
-
-Think Urban Dictionary, but stylish. Think a Birkin bag — but for language.
-
----
-
-## Tech Stack
-
-| Layer    | Technology |
-|----------|------------|
-| Frontend | React + Vite, Chakra UI v3 |
-| Backend  | Go + Gin |
-| Database | PostgreSQL |
-| Fonts    | Playfair Display, Lato |
+Think Urban Dictionary, but stylish (and never x-rated). Think a Birkin bag, but for language.
 
 ---
 
 ## Features
 
-- Browse all invented words in a searchable, paginated gallery
-- Submit your own original word with a definition, example sentence, and origin story
-- "Carry" a word — upvote words you love
-- Fully open / no login required
-- Beautiful Birkin-inspired aesthetic: Hermès orange, cognac, cream, and gold
+- **Coin a word** with a definition, an example sentence, and an origin story. No account needed.
+- **Browse and search** the collection by term or definition.
+- **Carry a word** (upvote it). The most-carried word is featured as the *Word of the Moment*.
+- **Edit your own words** from the browser you added them in.
+- **Edit any word as the owner** with a private admin key, entered at `/admin`.
+- **A Birkin-inspired design** in orange, cognac, cream, and gold, with Playfair Display and Lato type, saddle-stitch details, and an illustrated purse.
+
+## Tech Stack
+
+| Layer    | Technology |
+|----------|------------|
+| Frontend | React 19, Vite, Chakra UI v3, React Router |
+| Backend  | Go + Gin |
+| Database | PostgreSQL |
+| Hosting  | Cloudflare (frontend), Railway (API + database) |
 
 ---
 
-## Getting Started
+## Running It Locally
 
 ### Prerequisites
 
-- Go 1.21+
-- Node.js 18+
+- Go 1.26+
+- Node.js 20.19+
 - PostgreSQL
 
-### Database Setup
+### 1. Database
 
 ```bash
 createdb word_purse
-psql -d word_purse -f schema.sql
 ```
 
-### Backend
+The API creates and updates its tables on startup, so there's no schema to load. `schema.sql` documents the table if you want to read or apply it by hand.
+
+### 2. Backend
 
 ```bash
 cd server
-cp .env.example .env
-# Edit .env with your database credentials
-
+cp .env.example .env   # then fill in your database credentials
 go run ./cmd/api/main.go
 # API runs on http://localhost:8080
 ```
 
-### Frontend
+### 3. Frontend
 
 ```bash
 cd client
@@ -81,17 +66,66 @@ npm run dev
 # App runs on http://localhost:5173
 ```
 
+The frontend talks to `http://localhost:8080` unless `VITE_API_URL` is set.
+
+### Configuration
+
+Backend settings come from environment variables, or from `server/.env` locally:
+
+| Variable | Required | What it does |
+|----------|----------|--------------|
+| `DATABASE_URL` | One of these | Full Postgres connection string. Takes priority over the `DB_*` variables. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSLMODE` | One of these | Individual connection settings, used when `DATABASE_URL` isn't set. |
+| `PORT` | No | Port to listen on. Defaults to `8080`. |
+| `ALLOWED_ORIGINS` | In production | Comma-separated sites allowed to call the API, e.g. `https://wordpurse.com`. `http://localhost:5173` is always allowed. |
+| `ADMIN_TOKEN` | No | Secret key that can edit any word. Without it, only submitters can edit their own words. |
+
+Frontend build setting:
+
+| Variable | What it does |
+|----------|--------------|
+| `VITE_API_URL` | Where the API lives. Defaults to `http://localhost:8080`. |
+
 ---
 
-## API Endpoints
+## How Editing Works
+
+There are no logins, so editing uses private keys:
+
+1. When someone adds a word, the API returns a one-time **edit key**. The browser saves it in `localStorage`, and the database stores only a SHA-256 hash of it.
+2. On a word's page, **Edit Entry** appears only in a browser that holds that word's key.
+3. Saving sends the key in an `X-Edit-Token` header, and the API checks it against the stored hash.
+4. The site owner can paste the `ADMIN_TOKEN` value into **`/admin`** (not linked anywhere). That browser can then edit every word.
+
+Words added before edit keys existed can only be edited with the admin key.
+
+---
+
+## API
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/words` | List all words (paginated) |
+| GET | `/api/words?page=&limit=` | List words, newest first (default 20 per page, max 100) |
 | GET | `/api/words/search?q=` | Search by term or definition |
-| GET | `/api/words/:id` | Get a single word |
-| POST | `/api/words` | Add a new word |
-| PUT | `/api/words/:id/upvote` | Upvote a word |
+| GET | `/api/words/:id` | Get one word |
+| POST | `/api/words` | Add a word. The response includes a one-time `edit_token`. |
+| PUT | `/api/words/:id` | Edit a word. Requires an `X-Edit-Token` header with the word's edit key or the admin key. |
+| PUT | `/api/words/:id/upvote` | Carry (upvote) a word |
+
+New and edited words need `term`, `definition`, and `submitted_by`. `example_sentence` and `origin_story` are optional. Terms must be unique.
+
+---
+
+## Deployment
+
+**Frontend → Cloudflare.** Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The workflow builds the client with `VITE_API_URL=https://api.wordpurse.com` and deploys `client/dist` as static assets using [`wrangler.toml`](wrangler.toml). Unknown paths fall back to the app, so links like `/words/:id` load directly. The workflow needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
+**API + database → Railway.** The `word-purse` service redeploys from `main` and connects to a Railway Postgres service. Set `DATABASE_URL`, `ALLOWED_ORIGINS`, and `ADMIN_TOKEN` on the service.
+
+**Domains (Cloudflare DNS):**
+- `wordpurse.com` serves the site.
+- `www` and `http://` redirect to `https://wordpurse.com`.
+- `api.wordpurse.com` is a CNAME to Railway, plus Railway's `_railway-verify.api` TXT record. Keep both **DNS only** (grey cloud) so Railway can issue the certificate.
 
 ---
 
@@ -99,20 +133,24 @@ npm run dev
 
 ```
 word-purse/
-├── client/              # React + Vite frontend
+├── client/                    # React + Vite frontend
+│   ├── public/                # Favicon and social share image
 │   └── src/
-│       ├── api/         # API client functions
-│       ├── components/  # NavBar, WordCard, SearchBar, PurseIllustration
-│       ├── pages/       # HomePage, AddWordPage, WordDetailPage
-│       └── theme.js     # Chakra UI v3 theme (Birkin palette)
-├── server/              # Go + Gin backend
-│   ├── cmd/api/         # Entry point (main.go)
+│       ├── api/words.js       # API calls + edit-key storage
+│       ├── components/        # NavBar, Footer, WordCard, SearchBar, PurseIllustration
+│       │   ├── ui.jsx         # Shared design pieces (buttons, headings, ornaments)
+│       │   └── tokens.js      # Colors and fonts
+│       ├── pages/             # Home, Add/Edit, Word detail, Admin
+│       └── theme.js           # Chakra UI theme
+├── server/                    # Go + Gin API
+│   ├── cmd/api/main.go        # Entry point and routes
 │   └── internal/
-│       ├── db/          # PostgreSQL connection + auto-migration
-│       ├── handlers/    # API route handlers
-│       ├── middleware/  # CORS
-│       └── models/      # Word model
-└── schema.sql           # Database schema
+│       ├── db/                # Connection + startup migration
+│       ├── handlers/          # Word handlers, including edit-key checks
+│       ├── middleware/        # CORS
+│       └── models/            # Word types
+├── schema.sql                 # Reference schema
+└── wrangler.toml              # Cloudflare static-site config
 ```
 
 ---
