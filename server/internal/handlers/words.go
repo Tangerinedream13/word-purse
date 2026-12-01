@@ -1,7 +1,11 @@
 package handlers
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
+	"encoding/hex"
 	"net/http"
 	"strconv"
 
@@ -10,11 +14,41 @@ import (
 )
 
 type WordHandler struct {
-	db *sql.DB
+	db         *sql.DB
+	adminToken string
 }
 
-func NewWordHandler(db *sql.DB) *WordHandler {
-	return &WordHandler{db: db}
+func NewWordHandler(db *sql.DB, adminToken string) *WordHandler {
+	return &WordHandler{db: db, adminToken: adminToken}
+}
+
+func newEditToken() (token, hash string, err error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", "", err
+	}
+	token = hex.EncodeToString(b)
+	return token, hashToken(token), nil
+}
+
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+func equal(a, b string) bool {
+	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+}
+
+// canEdit reports whether token is the admin token or the word's own edit token.
+func (h *WordHandler) canEdit(token, storedHash string) bool {
+	if token == "" {
+		return false
+	}
+	if h.adminToken != "" && equal(token, h.adminToken) {
+		return true
+	}
+	return storedHash != "" && equal(hashToken(token), storedHash)
 }
 
 func (h *WordHandler) ListWords(c *gin.Context) {
@@ -81,12 +115,18 @@ func (h *WordHandler) CreateWord(c *gin.Context) {
 		return
 	}
 
+	token, tokenHash, err := newEditToken()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create word"})
+		return
+	}
+
 	var w models.Word
-	err := h.db.QueryRow(`
-		INSERT INTO words (term, definition, example_sentence, origin_story, submitted_by)
-		VALUES ($1, $2, $3, $4, $5)
+	err = h.db.QueryRow(`
+		INSERT INTO words (term, definition, example_sentence, origin_story, submitted_by, edit_token_hash)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		RETURNING id, term, definition, example_sentence, origin_story, submitted_by, upvotes, created_at
-	`, req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy).
+	`, req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy, tokenHash).
 		Scan(&w.ID, &w.Term, &w.Definition, &w.ExampleSentence, &w.OriginStory, &w.SubmittedBy, &w.Upvotes, &w.CreatedAt)
 	if err != nil {
 		if isUniqueViolation(err) {
@@ -96,7 +136,57 @@ func (h *WordHandler) CreateWord(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create word"})
 		return
 	}
-	c.JSON(http.StatusCreated, w)
+	c.JSON(http.StatusCreated, models.CreateWordResponse{Word: w, EditToken: token})
+}
+
+// UpdateWord replaces a word's text. Requires the X-Edit-Token header to hold
+// either that word's edit token (given to the submitter on create) or the admin token.
+func (h *WordHandler) UpdateWord(c *gin.Context) {
+	id := c.Param("id")
+	token := c.GetHeader("X-Edit-Token")
+
+	var storedHash string
+	err := h.db.QueryRow(`SELECT edit_token_hash FROM words WHERE id = $1`, id).Scan(&storedHash)
+	if err == sql.ErrNoRows {
+		c.JSON(http.StatusNotFound, gin.H{"error": "word not found"})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch word"})
+		return
+	}
+	if !h.canEdit(token, storedHash) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "you can only edit words you added"})
+		return
+	}
+
+	var req models.UpdateWordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var w models.Word
+	err = h.db.QueryRow(`
+		UPDATE words
+		SET term = $2, definition = $3, example_sentence = $4, origin_story = $5, submitted_by = $6
+		WHERE id = $1
+		RETURNING id, term, definition, example_sentence, origin_story, submitted_by, upvotes, created_at
+	`, id, req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy).
+		Scan(&w.ID, &w.Term, &w.Definition, &w.ExampleSentence, &w.OriginStory, &w.SubmittedBy, &w.Upvotes, &w.CreatedAt)
+	if err == sql.ErrNoRows {
+		c.JSON(http.StatusNotFound, gin.H{"error": "word not found"})
+		return
+	}
+	if err != nil {
+		if isUniqueViolation(err) {
+			c.JSON(http.StatusConflict, gin.H{"error": "that word already exists in the purse"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update word"})
+		return
+	}
+	c.JSON(http.StatusOK, w)
 }
 
 func (h *WordHandler) UpvoteWord(c *gin.Context) {

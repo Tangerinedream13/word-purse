@@ -52,6 +52,9 @@ func Migrate(db *sql.DB) {
 		CONSTRAINT words_term_unique UNIQUE (term)
 	);
 
+	-- SHA-256 hex of the submitter's edit token; '' means only the admin can edit.
+	ALTER TABLE words ADD COLUMN IF NOT EXISTS edit_token_hash TEXT NOT NULL DEFAULT '';
+
 	CREATE INDEX IF NOT EXISTS idx_words_term ON words (LOWER(term));
 	CREATE INDEX IF NOT EXISTS idx_words_created_at ON words (created_at DESC);
 	`

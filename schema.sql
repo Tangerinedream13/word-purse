@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS words (
     submitted_by     TEXT NOT NULL,
     upvotes          INTEGER NOT NULL DEFAULT 0,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    edit_token_hash  TEXT NOT NULL DEFAULT '',  -- SHA-256 of the submitter's edit token
     CONSTRAINT words_term_unique UNIQUE (term)
 );
 

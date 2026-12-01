@@ -24,7 +24,11 @@ func main() {
 	r := gin.Default()
 	r.Use(middleware.CORS())
 
-	wordHandler := handlers.NewWordHandler(database)
+	adminToken := os.Getenv("ADMIN_TOKEN")
+	if adminToken == "" {
+		log.Println("ADMIN_TOKEN not set: only submitters can edit their own words")
+	}
+	wordHandler := handlers.NewWordHandler(database, adminToken)
 
 	api := r.Group("/api")
 	{
@@ -32,6 +36,7 @@ func main() {
 		api.GET("/words/search", wordHandler.SearchWords)
 		api.GET("/words/:id", wordHandler.GetWord)
 		api.POST("/words", wordHandler.CreateWord)
+		api.PUT("/words/:id", wordHandler.UpdateWord)
 		api.PUT("/words/:id/upvote", wordHandler.UpvoteWord)
 	}
 
