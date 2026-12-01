@@ -1,10 +1,198 @@
 import { useState, useEffect, useCallback } from "react"
 import { Box, Container, Flex, Text, Grid, Button, Spinner } from "@chakra-ui/react"
-import { Link } from "react-router-dom"
 import { listWords, searchWords } from "../api/words"
 import WordCard from "../components/WordCard"
 import SearchBar from "../components/SearchBar"
 import PurseIllustration from "../components/PurseIllustration"
+import { C, SERIF } from "../components/tokens"
+import { Eyebrow, Ornament, SectionTitle, LuxButton } from "../components/ui"
+
+const TENETS = [
+  { title: "Entirely Original", body: "Every word is invented by a real person." },
+  { title: "Always Tasteful", body: "Clever and cheeky, never crude." },
+  { title: "Free to Carry", body: "No account needed. Coin, define, share." },
+]
+
+function Hero() {
+  return (
+    <Box
+      as="section"
+      position="relative"
+      overflow="hidden"
+      bg="linear-gradient(135deg, #F19A3C 0%, #E8841A 42%, #D06F18 100%)"
+      color={C.cream}
+    >
+      {/* Lacquer sheen */}
+      <Box
+        position="absolute"
+        inset="0"
+        pointerEvents="none"
+        bg="radial-gradient(ellipse 55% 85% at 18% -10%, rgba(255,255,255,0.28), transparent 60%), radial-gradient(ellipse 40% 60% at 95% 110%, rgba(90,30,0,0.25), transparent 70%)"
+      />
+      <Container maxW="1200px" px={{ base: 6, md: 8 }} py={{ base: 16, md: 24 }} position="relative">
+        <Grid templateColumns={{ base: "1fr", md: "1.15fr 0.85fr" }} gap={{ base: 14, md: 16 }} alignItems="center">
+          <Box className="fade-up" textAlign={{ base: "center", md: "left" }}>
+            <Eyebrow color="rgba(255,253,249,0.88)">Est. 2026 &nbsp;·&nbsp; A House of Invented Words</Eyebrow>
+            <Text
+              as="h1"
+              fontFamily={SERIF}
+              fontSize={{ base: "3.1rem", md: "4.8rem" }}
+              fontWeight="700"
+              lineHeight="1.02"
+              letterSpacing="-0.01em"
+              mt={6}
+              mb={7}
+              textShadow="0 2px 18px rgba(120,42,0,0.25)"
+            >
+              Words worth{" "}
+              <Box as="em" fontStyle="italic" fontWeight="400">carrying.</Box>
+            </Text>
+            <Text
+              fontSize={{ base: "1.05rem", md: "1.15rem" }}
+              lineHeight="1.85"
+              maxW="470px"
+              mx={{ base: "auto", md: "0" }}
+              color="rgba(255,253,249,0.93)"
+              mb={10}
+            >
+              Part dictionary, part idea archive, part community bookshelf. A finely made home
+              for the words you invented and can&rsquo;t stop using.
+            </Text>
+            <Flex gap={4} wrap="wrap" justify={{ base: "center", md: "flex-start" }}>
+              <LuxButton variant="cream" to="/add">Coin a Word</LuxButton>
+              <LuxButton variant="outlineLight" href="#collection">Browse the Collection</LuxButton>
+            </Flex>
+          </Box>
+
+          <Flex justify="center" className="fade-up-2">
+            <Flex
+              position="relative"
+              w={{ base: "290px", md: "420px" }}
+              h={{ base: "290px", md: "420px" }}
+              borderRadius="full"
+              align="center"
+              justify="center"
+              bg="radial-gradient(circle at 35% 28%, #FFFFFF 0%, #FAF6EE 45%, #EFDFC2 100%)"
+              boxShadow="0 34px 70px rgba(110,45,0,0.38), inset 0 -10px 30px rgba(201,168,76,0.25)"
+            >
+              <Box position="absolute" inset="14px" borderRadius="full" border="1px dashed rgba(201,168,76,0.85)" />
+              <Box w="68%" mt="-4%">
+                <PurseIllustration size="100%" />
+              </Box>
+            </Flex>
+          </Flex>
+        </Grid>
+      </Container>
+      {/* Chocolate band with gold hairline, like a ribboned box */}
+      <Box h="12px" bg={C.choc} borderTop={`1px solid ${C.gold}`} position="relative" />
+    </Box>
+  )
+}
+
+function Tenets() {
+  return (
+    <Box bg={C.ivory} borderBottom={`1px solid ${C.line}`}>
+      <Container maxW="1200px" px={{ base: 6, md: 8 }} py={{ base: 9, md: 11 }}>
+        <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }} gap={{ base: 7, md: 0 }}>
+          {TENETS.map((t, i) => (
+            <Box
+              key={t.title}
+              textAlign="center"
+              px={8}
+              borderLeft={{ base: "none", md: i ? `1px solid ${C.line}` : "none" }}
+            >
+              <Text color={C.gold} fontSize="0.8rem" mb={2}>✦</Text>
+              <Text fontFamily={SERIF} fontStyle="italic" fontSize="1.3rem" color={C.choc}>{t.title}</Text>
+              <Text fontSize="0.88rem" color={C.cognac} mt={1.5}>{t.body}</Text>
+            </Box>
+          ))}
+        </Grid>
+      </Container>
+    </Box>
+  )
+}
+
+function FeaturedWord({ word }) {
+  return (
+    <Container maxW="1200px" px={{ base: 5, md: 8 }} pt={{ base: 16, md: 24 }}>
+      <Grid
+        templateColumns={{ base: "1fr", md: "5fr 7fr" }}
+        bg={C.ivory}
+        border={`1px solid ${C.line}`}
+        boxShadow="0 30px 60px rgba(44,24,16,0.10)"
+      >
+        <Flex
+          className="stitched-dark"
+          position="relative"
+          direction="column"
+          justify="center"
+          bg="linear-gradient(155deg, #43281B 0%, #2C1810 60%, #1E110B 100%)"
+          color={C.cream}
+          px={{ base: 9, md: 12 }}
+          py={{ base: 14, md: 16 }}
+          textAlign={{ base: "center", md: "left" }}
+        >
+          <Eyebrow>The Word of the Moment</Eyebrow>
+          <Text fontFamily={SERIF} fontStyle="italic" fontSize={{ base: "2.7rem", md: "3.5rem" }} lineHeight="1.05" mt={5} wordBreak="break-word">
+            {word.term}
+          </Text>
+          <Eyebrow mt={7} color={C.goldLight} fontSize="0.64rem">
+            ✦ Carried {word.upvotes} {word.upvotes === 1 ? "time" : "times"}
+          </Eyebrow>
+        </Flex>
+
+        <Box px={{ base: 8, md: 14 }} py={{ base: 10, md: 14 }}>
+          <Eyebrow>Definition</Eyebrow>
+          <Text className="drop-cap" fontSize={{ base: "1.05rem", md: "1.15rem" }} lineHeight="1.9" color={C.brown} mt={5}>
+            {word.definition}
+          </Text>
+          {word.example_sentence && (
+            <Text fontFamily={SERIF} fontStyle="italic" fontSize="1.15rem" lineHeight="1.65" color={C.saddle} mt={7} pl={5} borderLeft={`2px solid ${C.gold}`}>
+              &ldquo;{word.example_sentence}&rdquo;
+            </Text>
+          )}
+          <Flex mt={10} align="center" justify="space-between" wrap="wrap" gap={5}>
+            <Text fontSize="0.88rem" color={C.cognac}>
+              Coined by <Box as="strong" color={C.choc}>{word.submitted_by}</Box>
+            </Text>
+            <LuxButton variant="outline" to={`/words/${word.id}`}>Read the Entry</LuxButton>
+          </Flex>
+        </Box>
+      </Grid>
+    </Container>
+  )
+}
+
+function Invitation() {
+  return (
+    <Box as="section" position="relative" overflow="hidden" bg={C.choc} mt={{ base: 20, md: 28 }}>
+      <Box position="absolute" inset="0" pointerEvents="none" bg="radial-gradient(ellipse 50% 90% at 50% 120%, rgba(201,168,76,0.22), transparent 70%)" />
+      <Container maxW="760px" px={6} py={{ base: 18, md: 24 }} textAlign="center" position="relative">
+        <Eyebrow>An Invitation</Eyebrow>
+        <Text fontFamily={SERIF} fontSize={{ base: "2.3rem", md: "3.2rem" }} lineHeight="1.15" color={C.cream} mt={5}>
+          Have a word nobody else{" "}
+          <Box as="em" fontStyle="italic" color={C.goldLight}>knows?</Box>
+        </Text>
+        <Ornament my={7} />
+        <Text color="rgba(250,246,238,0.75)" fontSize="1.02rem" lineHeight="1.8" maxW="500px" mx="auto" mb={10}>
+          Give it a definition, a sentence and a story, then let the rest of us carry it around.
+        </Text>
+        <LuxButton to="/add">Coin Your Word</LuxButton>
+      </Container>
+    </Box>
+  )
+}
+
+const pagerStyle = {
+  variant: "ghost",
+  color: C.choc,
+  fontSize: "0.7rem",
+  fontWeight: "700",
+  letterSpacing: "0.22em",
+  textTransform: "uppercase",
+  borderRadius: "0",
+  _hover: { color: C.orange, bg: "transparent" },
+}
 
 export default function HomePage() {
   const [words, setWords] = useState([])
@@ -45,221 +233,77 @@ export default function HomePage() {
   }, [query])
 
   const totalPages = Math.ceil(total / limit)
+  const featured = !query && page === 1 && words.length >= 3
+    ? words.reduce((best, w) => (w.upvotes > best.upvotes ? w : best))
+    : null
 
   return (
     <Box>
-      {/* Hero Section */}
-      <Box
-        bg="linear-gradient(135deg, #FAF6EE 0%, #F5ECD7 60%, #EDD9B8 100%)"
-        borderBottom="2px solid #C9A84C"
-        py={{ base: 10, md: 16 }}
-        px={4}
+      <Hero />
+      <Tenets />
+      {featured && <FeaturedWord word={featured} />}
+
+      <Container
+        id="collection"
+        maxW="1200px"
+        px={{ base: 5, md: 8 }}
+        pt={{ base: 16, md: 24 }}
+        scrollMarginTop="90px"
       >
-        <Container maxW="1100px">
-          <Flex
-            direction={{ base: "column", md: "row" }}
-            align="center"
-            justify="center"
-            gap={{ base: 8, md: 16 }}
-          >
-            {/* Illustration */}
-            <Box flexShrink={0}>
-              <PurseIllustration size={260} />
-            </Box>
+        <SectionTitle
+          eyebrow="Browse the Purse"
+          title={query ? <>Results for <em>&ldquo;{query}&rdquo;</em></> : "The Collection"}
+          subtitle={loading ? " " : `${total} ${total === 1 ? "word" : "words"} ${query ? "found" : "and counting"}`}
+        />
 
-            {/* Hero text */}
-            <Box maxW="480px">
-              <Text
-                fontSize="0.8rem"
-                fontWeight="700"
-                letterSpacing="0.18em"
-                textTransform="uppercase"
-                color="#C9A84C"
-                mb={2}
-              >
-                A Home for Invented Words
-              </Text>
-              <Text
-                fontFamily='"Playfair Display", Georgia, serif'
-                fontSize={{ base: "2.6rem", md: "3.4rem" }}
-                fontWeight="700"
-                color="#2C1810"
-                lineHeight="1.15"
-                mb={4}
-              >
-                Word Purse
-              </Text>
-              <Text
-                fontSize="1.05rem"
-                color="#4A2010"
-                lineHeight="1.7"
-                mb={6}
-                maxW="420px"
-              >
-                Part dictionary, part idea archive, part community bookshelf.
-                For the words that deserve to be carried, saved, and shown off.
-              </Text>
-              <Flex gap={3} wrap="wrap">
-                <Link to="/add" style={{ textDecoration: "none" }}>
-                  <Button
-                    bg="#E8841A"
-                    color="white"
-                    fontWeight="700"
-                    fontSize="0.9rem"
-                    letterSpacing="0.05em"
-                    textTransform="uppercase"
-                    px={7}
-                    py={3}
-                    h="auto"
-                    borderRadius="2px"
-                    _hover={{ bg: "#CC6D0D", transform: "translateY(-2px)", boxShadow: "0 6px 20px rgba(232,132,26,0.4)" }}
-                    transition="all 0.18s"
-                  >
-                    + Add a Word
-                  </Button>
-                </Link>
-                <Button
-                  as="a"
-                  href="#words"
-                  bg="transparent"
-                  color="#2C1810"
-                  fontWeight="700"
-                  fontSize="0.9rem"
-                  letterSpacing="0.05em"
-                  textTransform="uppercase"
-                  px={7}
-                  py={3}
-                  h="auto"
-                  borderRadius="2px"
-                  border="1.5px solid #C9A84C"
-                  _hover={{ bg: "#C9A84C", color: "white", transform: "translateY(-2px)" }}
-                  transition="all 0.18s"
-                >
-                  Browse Words
-                </Button>
-              </Flex>
-            </Box>
-          </Flex>
-        </Container>
-      </Box>
+        <Box maxW="460px" mx="auto" mt={10} mb={{ base: 10, md: 14 }}>
+          <SearchBar value={query} onChange={setQuery} />
+        </Box>
 
-      {/* Words Section */}
-      <Container maxW="1100px" py={10} px={4} id="words">
-        {/* Search + header */}
-        <Flex align="center" justify="space-between" mb={6} wrap="wrap" gap={4}>
-          <Text
-            fontFamily='"Playfair Display", Georgia, serif'
-            fontSize="1.5rem"
-            fontWeight="700"
-            color="#2C1810"
-          >
-            {query ? `Results for "${query}"` : "All Words"}
-            {!loading && (
-              <Text as="span" fontSize="0.9rem" fontWeight="400" color="#8B5E3C" ml={2}>
-                ({total})
-              </Text>
-            )}
-          </Text>
-          <Box w={{ base: "100%", sm: "300px" }}>
-            <SearchBar value={query} onChange={setQuery} />
-          </Box>
-        </Flex>
-
-        {/* Word grid */}
         {loading ? (
-          <Flex justify="center" py={16}>
-            <Spinner size="lg" color="#E8841A" />
+          <Flex justify="center" py={20}>
+            <Spinner size="lg" color={C.orange} />
           </Flex>
         ) : error ? (
           <Box textAlign="center" py={16}>
-            <Text fontSize="2rem" mb={3}>👜</Text>
-            <Text color="#8B5E3C" fontStyle="italic">
-              The purse seems to be closed right now. Make sure the API is running.
+            <Text fontFamily={SERIF} fontStyle="italic" fontSize="1.3rem" color={C.saddle}>
+              The purse is closed for a moment. Please try again shortly.
             </Text>
           </Box>
         ) : words.length === 0 ? (
-          <Box
-            textAlign="center"
-            py={16}
-            border="1.5px dashed #C9A84C"
-            borderRadius="4px"
-            bg="#FFFDF9"
-          >
-            <Text fontSize="2.5rem" mb={3}>👜</Text>
-            <Text
-              fontFamily='"Playfair Display", Georgia, serif'
-              fontSize="1.3rem"
-              color="#2C1810"
-              mb={2}
-            >
+          <Box className="stitched" position="relative" textAlign="center" py={20} px={6} bg={C.ivory} border={`1px solid ${C.line}`}>
+            <Text fontFamily={SERIF} fontSize="1.7rem" color={C.choc} mb={2}>
               {query ? "Nothing in the purse matches." : "The purse is empty."}
             </Text>
-            <Text fontSize="0.95rem" color="#8B5E3C" mb={5}>
-              {query ? "Try a different search." : "Be the first to add a word."}
+            <Text fontSize="0.95rem" color={C.cognac} mb={8}>
+              {query ? "Try another search." : "Be the first to coin a word."}
             </Text>
-            {!query && (
-              <Link to="/add">
-                <Button
-                  bg="#E8841A"
-                  color="white"
-                  fontWeight="700"
-                  borderRadius="2px"
-                  _hover={{ bg: "#CC6D0D" }}
-                >
-                  + Add a Word
-                </Button>
-              </Link>
-            )}
+            {!query && <LuxButton to="/add">Coin a Word</LuxButton>}
           </Box>
         ) : (
-          <Grid
-            templateColumns={{ base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" }}
-            gap={5}
-          >
+          <Grid templateColumns={{ base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" }} gap={{ base: 6, md: 8 }}>
             {words.map(w => (
               <WordCard key={w.id} word={w} onUpvote={load} />
             ))}
           </Grid>
         )}
 
-        {/* Pagination */}
         {!query && totalPages > 1 && (
-          <Flex justify="center" align="center" gap={3} mt={10}>
-            <Button
-              onClick={() => setPage(p => Math.max(1, p - 1))}
-              disabled={page === 1}
-              variant="ghost"
-              color="#2C1810"
-              fontWeight="600"
-              fontSize="0.9rem"
-              _hover={{ color: "#E8841A" }}
-            >
-              ← Previous
+          <Flex justify="center" align="center" gap={6} mt={14}>
+            <Button {...pagerStyle} onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>
+              &larr; Previous
             </Button>
-            <Text fontSize="0.9rem" color="#8B5E3C">
+            <Text fontFamily={SERIF} fontStyle="italic" color={C.cognac}>
               Page {page} of {totalPages}
             </Text>
-            <Button
-              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              variant="ghost"
-              color="#2C1810"
-              fontWeight="600"
-              fontSize="0.9rem"
-              _hover={{ color: "#E8841A" }}
-            >
-              Next →
+            <Button {...pagerStyle} onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
+              Next &rarr;
             </Button>
           </Flex>
         )}
       </Container>
 
-      {/* Footer */}
-      <Box borderTop="1px solid #EDD9B8" mt={8} py={6} textAlign="center">
-        <Text fontSize="0.85rem" color="#8B5E3C">
-          👜 Word Purse — because some invented words are too good to lose.
-        </Text>
-      </Box>
+      <Invitation />
     </Box>
   )
 }

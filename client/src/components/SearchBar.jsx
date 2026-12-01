@@ -1,40 +1,42 @@
-import { Box, Input, InputGroup } from "@chakra-ui/react"
+import { Box, Input } from "@chakra-ui/react"
+import { C, SERIF } from "./tokens"
 
-export default function SearchBar({ value, onChange, placeholder = "Search the purse..." }) {
+export default function SearchBar({ value, onChange, placeholder = "Search the purse…" }) {
   return (
     <Box position="relative" w="100%">
       <Box
         position="absolute"
-        left="14px"
+        left="2px"
         top="50%"
         transform="translateY(-50%)"
-        color="#C9A84C"
-        fontSize="1rem"
+        color={C.gold}
         pointerEvents="none"
         zIndex="1"
       >
-        👜
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.6-3.6" strokeLinecap="round" />
+        </svg>
       </Box>
       <Input
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        pl="42px"
-        pr="16px"
-        h="48px"
-        bg="#FFFDF9"
-        border="1.5px solid #C9A84C"
-        borderRadius="3px"
-        fontSize="0.95rem"
-        color="#2C1810"
-        fontFamily='"Lato", system-ui, sans-serif'
-        _placeholder={{ color: "#B5784A", opacity: 0.7 }}
-        _focus={{
-          outline: "none",
-          borderColor: "#E8841A",
-          boxShadow: "0 0 0 3px rgba(232,132,26,0.15)",
-        }}
-        _hover={{ borderColor: "#E8841A" }}
+        aria-label="Search words"
+        pl="34px"
+        pr="4px"
+        h="54px"
+        bg="transparent"
+        border="none"
+        borderBottom={`1px solid ${C.gold}`}
+        borderRadius="0"
+        fontFamily={SERIF}
+        fontStyle="italic"
+        fontSize="1.15rem"
+        color={C.choc}
+        _placeholder={{ color: C.cognac, opacity: 0.6 }}
+        _focus={{ outline: "none", borderBottomColor: C.orange, boxShadow: `0 1px 0 0 ${C.orange}` }}
+        transition="border-color 0.25s, box-shadow 0.25s"
       />
     </Box>
   )

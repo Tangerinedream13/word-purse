@@ -1,7 +1,16 @@
 import { Box, Text, Flex, Button } from "@chakra-ui/react"
 import { Link } from "react-router-dom"
-import { upvoteWord } from "../api/words"
 import { useState } from "react"
+import { upvoteWord } from "../api/words"
+import { C, SERIF } from "./tokens"
+import { Eyebrow } from "./ui"
+
+const clamp = lines => ({
+  display: "-webkit-box",
+  WebkitLineClamp: lines,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
+})
 
 export default function WordCard({ word, onUpvote }) {
   const [upvoting, setUpvoting] = useState(false)
@@ -25,92 +34,69 @@ export default function WordCard({ word, onUpvote }) {
   }
 
   return (
-    <Link to={`/words/${word.id}`} style={{ textDecoration: "none" }}>
+    <Link to={`/words/${word.id}`} style={{ textDecoration: "none", display: "block", height: "100%" }}>
       <Box
-        bg="#FFFDF9"
-        border="1px solid #EDD9B8"
-        borderLeft="4px solid #C9A84C"
-        borderRadius="3px"
-        p={5}
+        className="lux-card"
+        position="relative"
+        bg={C.ivory}
+        border={`1px solid ${C.line}`}
+        boxShadow="0 1px 2px rgba(44,24,16,0.04)"
+        px={{ base: 7, md: 8 }}
+        py={{ base: 7, md: 9 }}
         h="100%"
         display="flex"
         flexDirection="column"
-        gap={3}
-        transition="all 0.18s"
         _hover={{
-          transform: "translateY(-3px)",
-          boxShadow: "0 8px 28px rgba(44,24,16,0.12)",
-          borderLeftColor: "#E8841A",
+          transform: "translateY(-5px)",
+          boxShadow: "0 22px 44px rgba(44,24,16,0.13)",
+          borderColor: C.gold,
         }}
-        cursor="pointer"
       >
-        {/* Term */}
-        <Text
-          fontFamily='"Playfair Display", Georgia, serif'
-          fontSize="1.45rem"
-          fontWeight="700"
-          color="#2C1810"
-          lineHeight="1.2"
-        >
-          {word.term}
-        </Text>
-
-        {/* Definition */}
-        <Text
-          fontSize="0.93rem"
-          color="#4A2010"
-          lineHeight="1.6"
-          flex="1"
-          style={{
-            display: "-webkit-box",
-            WebkitLineClamp: 3,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-          }}
-        >
-          {word.definition}
-        </Text>
-
-        {/* Example sentence */}
-        {word.example_sentence && (
-          <Text
-            fontSize="0.85rem"
-            color="#8B5E3C"
-            fontStyle="italic"
-            lineHeight="1.5"
-            style={{
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            &ldquo;{word.example_sentence}&rdquo;
-          </Text>
-        )}
-
-        {/* Footer */}
-        <Flex align="center" justify="space-between" mt="auto" pt={2} borderTop="1px solid #EDD9B8">
-          <Text fontSize="0.78rem" color="#8B5E3C" fontWeight="500">
-            by {word.submitted_by}
-          </Text>
+        <Flex justify="space-between" align="center" gap={3} mb={6}>
+          <Eyebrow fontSize="0.6rem" color={C.cognac} truncate>
+            Coined by {word.submitted_by}
+          </Eyebrow>
           <Button
-            size="sm"
-            variant="ghost"
             onClick={handleUpvote}
             disabled={voted || upvoting}
-            color={voted ? "#E8841A" : "#8B5E3C"}
-            fontWeight="700"
-            fontSize="0.82rem"
-            px={2}
-            py={1}
+            aria-label={`Carry ${word.term}`}
+            flexShrink={0}
+            h="28px"
             minW="auto"
-            h="auto"
-            _hover={{ bg: "transparent", color: "#E8841A" }}
+            px={3}
+            borderRadius="full"
+            border={`1px solid ${voted ? C.orange : C.line}`}
+            bg={voted ? "#FFF4E6" : "transparent"}
+            color={voted ? C.orange : C.cognac}
+            fontSize="0.72rem"
+            fontWeight="700"
+            letterSpacing="0.06em"
+            _hover={{ borderColor: C.orange, color: C.orange }}
+            _disabled={{ opacity: 1, cursor: "default" }}
           >
             ✦ {localUpvotes}
           </Button>
         </Flex>
+
+        <Text as="h3" fontFamily={SERIF} fontSize="1.9rem" fontWeight="700" lineHeight="1.1" color={C.choc} wordBreak="break-word">
+          {word.term}
+        </Text>
+
+        <Box className="card-rule" w="36px" h="2px" bg={C.orange} my={5} />
+
+        <Text fontSize="0.95rem" color={C.brown} lineHeight="1.75" flex="1" style={clamp(3)}>
+          {word.definition}
+        </Text>
+
+        {word.example_sentence && (
+          <Text fontFamily={SERIF} fontStyle="italic" fontSize="1rem" color={C.saddle} lineHeight="1.6" mt={4} style={clamp(2)}>
+            &ldquo;{word.example_sentence}&rdquo;
+          </Text>
+        )}
+
+        <Eyebrow mt={7} pt={5} borderTop={`1px solid ${C.line}`} fontSize="0.64rem" color={C.orange}>
+          Read the Entry &rarr;
+        </Eyebrow>
       </Box>
     </Link>
   )

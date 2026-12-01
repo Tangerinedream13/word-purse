@@ -28,13 +28,14 @@ const OUTLINE= "#2C1810"
 const CREAM  = "#FAF6EE"
 const GOLD   = "#C9A84C"
 
+// size: a pixel number, or a CSS width like "100%" (height then follows the aspect ratio).
 export default function PurseIllustration({ size = 300 }) {
-  const h = Math.round(size * 1.1)
+  const fluid = typeof size === "string"
   return (
     <svg
       viewBox="0 0 400 440"
       width={size}
-      height={h}
+      height={fluid ? "auto" : Math.round(size * 1.1)}
       aria-label="Illustrated Birkin bag"
       role="img"
       style={{ display: "block" }}

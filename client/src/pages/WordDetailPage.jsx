@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react"
-import { useParams, Link, useNavigate } from "react-router-dom"
-import { Box, Container, Text, Flex, Button, Spinner } from "@chakra-ui/react"
-import { getWord, upvoteWord } from "../api/words"
+import { useParams } from "react-router-dom"
+import { Box, Container, Text, Flex, Grid, Spinner } from "@chakra-ui/react"
+import { getWord, upvoteWord, listWords, canEdit } from "../api/words"
+import WordCard from "../components/WordCard"
+import { C, SERIF } from "../components/tokens"
+import { Eyebrow, Ornament, SectionTitle, LuxButton, TextLink, CenteredMessage } from "../components/ui"
 
 export default function WordDetailPage() {
   const { id } = useParams()
-  const navigate = useNavigate()
   // Tagged with the id it was fetched for, so a stale result never shows for a different word.
   const [result, setResult] = useState(null) // { id, word, error }
   const [voted, setVoted] = useState(false)
   const [upvoting, setUpvoting] = useState(false)
+  const [more, setMore] = useState([])
 
   useEffect(() => {
     let ignore = false
@@ -19,9 +22,18 @@ export default function WordDetailPage() {
     return () => { ignore = true }
   }, [id])
 
+  useEffect(() => {
+    let ignore = false
+    listWords({ limit: 4 })
+      .then(d => { if (!ignore) setMore(d.words || []) })
+      .catch(() => {})
+    return () => { ignore = true }
+  }, [])
+
   const loading = result?.id !== id
   const word = result?.word
   const error = result?.error
+  const others = more.filter(w => w.id !== id).slice(0, 3)
 
   async function handleUpvote() {
     if (voted || upvoting) return
@@ -39,179 +51,140 @@ export default function WordDetailPage() {
 
   if (loading) {
     return (
-      <Flex justify="center" align="center" minH="50vh">
-        <Spinner size="xl" color="#E8841A" />
+      <Flex justify="center" align="center" minH="60vh">
+        <Spinner size="xl" color={C.orange} />
       </Flex>
     )
   }
 
   if (error || !word) {
     return (
-      <Container maxW="700px" py={16} textAlign="center">
-        <Text fontSize="3rem" mb={4}>👜</Text>
-        <Text fontFamily='"Playfair Display", Georgia, serif' fontSize="1.4rem" color="#2C1810" mb={3}>
-          This word has gone missing from the purse.
-        </Text>
-        <Button onClick={() => navigate("/")} bg="#E8841A" color="white" borderRadius="2px" _hover={{ bg: "#CC6D0D" }}>
-          Back to Browse
-        </Button>
-      </Container>
+      <CenteredMessage title="This word has gone missing from the purse." body="It may have been renamed, or never coined at all.">
+        <LuxButton to="/">Back to the Collection</LuxButton>
+      </CenteredMessage>
     )
   }
 
   const date = new Date(word.created_at).toLocaleDateString("en-US", {
-    year: "numeric", month: "long", day: "numeric"
+    year: "numeric", month: "long", day: "numeric",
   })
 
   return (
-    <Box minH="100vh" bg="linear-gradient(180deg, #FAF6EE 0%, #F5ECD7 100%)">
-      <Container maxW="700px" py={{ base: 8, md: 14 }} px={4}>
-
-        {/* Breadcrumb */}
-        <Link to="/" style={{ textDecoration: "none" }}>
-          <Text
-            fontSize="0.82rem"
-            color="#8B5E3C"
-            fontWeight="600"
-            letterSpacing="0.06em"
-            textTransform="uppercase"
-            mb={6}
-            _hover={{ color: "#E8841A" }}
-          >
-            ← Back to the Purse
-          </Text>
-        </Link>
-
-        {/* Word card */}
-        <Box
-          bg="#FFFDF9"
-          border="1px solid #EDD9B8"
-          borderTop="5px solid #C9A84C"
-          borderRadius="4px"
-          p={{ base: 6, md: 10 }}
-          boxShadow="0 6px 32px rgba(44,24,16,0.09)"
-        >
-          {/* Term */}
-          <Text
-            fontFamily='"Playfair Display", Georgia, serif'
-            fontSize={{ base: "2.4rem", md: "3rem" }}
-            fontWeight="700"
-            color="#2C1810"
-            lineHeight="1.1"
-            mb={2}
-          >
-            {word.term}
-          </Text>
-
-          {/* Submitted by / date */}
-          <Flex align="center" gap={2} mb={6} wrap="wrap">
-            <Text fontSize="0.82rem" color="#8B5E3C" fontWeight="500">
-              coined by <strong>{word.submitted_by}</strong>
-            </Text>
-            <Text fontSize="0.82rem" color="#C9A84C">·</Text>
-            <Text fontSize="0.82rem" color="#8B5E3C">{date}</Text>
+    <Box>
+      {/* Masthead */}
+      <Box
+        position="relative"
+        overflow="hidden"
+        bg={`linear-gradient(180deg, ${C.sand} 0%, ${C.cream} 100%)`}
+        borderBottom={`1px solid ${C.line}`}
+      >
+        <Box position="absolute" inset="0" pointerEvents="none" bg="radial-gradient(ellipse 50% 70% at 50% 0%, rgba(255,255,255,0.7), transparent 70%)" />
+        <Container maxW="960px" px={6} pt={{ base: 10, md: 12 }} pb={{ base: 14, md: 20 }} textAlign="center" position="relative">
+          <Flex justify="center" align="center" gap={3} mb={{ base: 12, md: 16 }}>
+            <TextLink to="/" color={C.cognac}>The Collection</TextLink>
+            <Text color={C.gold} fontSize="0.7rem">/</Text>
+            <Eyebrow color={C.choc} truncate maxW="50vw">{word.term}</Eyebrow>
           </Flex>
 
-          {/* Gold divider */}
-          <Box h="1px" bg="linear-gradient(90deg, #C9A84C, transparent)" mb={6} />
-
-          {/* Definition */}
-          <Box mb={6}>
+          <Box className="fade-up">
+            <Eyebrow>An Invented Word</Eyebrow>
             <Text
-              fontSize="0.75rem"
+              as="h1"
+              fontFamily={SERIF}
+              fontSize={{ base: "3.2rem", md: "5.4rem" }}
               fontWeight="700"
-              letterSpacing="0.14em"
-              textTransform="uppercase"
-              color="#C9A84C"
-              mb={2}
+              lineHeight="1"
+              letterSpacing="-0.01em"
+              color={C.choc}
+              mt={5}
+              wordBreak="break-word"
             >
-              Definition
+              {word.term}
             </Text>
-            <Text fontSize="1.05rem" color="#2C1810" lineHeight="1.75">
-              {word.definition}
+            <Ornament my={8} />
+            <Eyebrow color={C.cognac} letterSpacing="0.22em" fontSize="0.68rem">
+              Coined by <Box as="span" color={C.choc}>{word.submitted_by}</Box>
+              <Box as="span" color={C.gold} mx={3}>✦</Box>
+              {date}
+            </Eyebrow>
+          </Box>
+        </Container>
+      </Box>
+
+      {/* Entry */}
+      <Container maxW="740px" px={6} py={{ base: 14, md: 20 }}>
+        <Eyebrow>Definition</Eyebrow>
+        <Text className="drop-cap" fontSize={{ base: "1.12rem", md: "1.28rem" }} lineHeight="1.9" color={C.brown} mt={5}>
+          {word.definition}
+        </Text>
+
+        {word.example_sentence && (
+          <Box as="figure" textAlign="center" my={{ base: 14, md: 20 }} px={{ base: 0, md: 6 }}>
+            <Text fontFamily={SERIF} fontSize="5.5rem" lineHeight="0.6" color={C.gold} opacity={0.7} aria-hidden="true">
+              &ldquo;
+            </Text>
+            <Text as="blockquote" fontFamily={SERIF} fontStyle="italic" fontSize={{ base: "1.45rem", md: "1.85rem" }} lineHeight="1.5" color={C.saddle} mt={4}>
+              {word.example_sentence}
+            </Text>
+            <Eyebrow as="figcaption" mt={7} color={C.cognac}>In a Sentence</Eyebrow>
+          </Box>
+        )}
+
+        {word.origin_story && (
+          <Box
+            className="stitched"
+            position="relative"
+            bg={C.ivory}
+            border={`1px solid ${C.line}`}
+            boxShadow="0 18px 40px rgba(44,24,16,0.07)"
+            px={{ base: 8, md: 12 }}
+            py={{ base: 9, md: 11 }}
+            mt={word.example_sentence ? 0 : 12}
+          >
+            <Eyebrow>The Origin Story</Eyebrow>
+            <Text mt={4} fontSize="1.02rem" lineHeight="1.85" color={C.brown}>
+              {word.origin_story}
             </Text>
           </Box>
+        )}
 
-          {/* Example sentence */}
-          {word.example_sentence && (
-            <Box mb={6} pl={5} borderLeft="3px solid #C9A84C">
-              <Text
-                fontSize="0.75rem"
-                fontWeight="700"
-                letterSpacing="0.14em"
-                textTransform="uppercase"
-                color="#C9A84C"
-                mb={2}
-              >
-                In a Sentence
-              </Text>
-              <Text
-                fontSize="1rem"
-                color="#4A2010"
-                fontStyle="italic"
-                lineHeight="1.7"
-              >
-                &ldquo;{word.example_sentence}&rdquo;
-              </Text>
-            </Box>
-          )}
-
-          {/* Origin story */}
-          {word.origin_story && (
-            <Box mb={6}>
-              <Text
-                fontSize="0.75rem"
-                fontWeight="700"
-                letterSpacing="0.14em"
-                textTransform="uppercase"
-                color="#C9A84C"
-                mb={2}
-              >
-                Origin Story
-              </Text>
-              <Text fontSize="0.95rem" color="#4A2010" lineHeight="1.7">
-                {word.origin_story}
-              </Text>
-            </Box>
-          )}
-
-          {/* Gold divider */}
-          <Box h="1px" bg="linear-gradient(90deg, #C9A84C, transparent)" mt={4} mb={6} />
-
-          {/* Upvote */}
-          <Flex align="center" justify="space-between">
-            <Button
-              onClick={handleUpvote}
-              disabled={voted || upvoting}
-              bg={voted ? "#FFF4E6" : "#FFFDF9"}
-              border={`1.5px solid ${voted ? "#E8841A" : "#C9A84C"}`}
-              color={voted ? "#E8841A" : "#6B3A1F"}
-              fontWeight="700"
-              fontSize="0.9rem"
-              letterSpacing="0.04em"
-              borderRadius="2px"
-              px={5}
-              h="40px"
-              _hover={!voted ? { bg: "#FFF4E6", borderColor: "#E8841A", color: "#E8841A" } : {}}
-              transition="all 0.15s"
-            >
-              ✦ {word.upvotes} {voted ? "— Saved!" : "Carry This Word"}
-            </Button>
-
-            <Link to="/add" style={{ textDecoration: "none" }}>
-              <Button
-                variant="ghost"
-                color="#8B5E3C"
-                fontWeight="600"
-                fontSize="0.85rem"
-                _hover={{ color: "#E8841A" }}
-              >
-                + Add Your Own
-              </Button>
-            </Link>
+        <Flex
+          mt={{ base: 12, md: 14 }}
+          pt={10}
+          borderTop={`1px solid ${C.line}`}
+          align="center"
+          justify="space-between"
+          wrap="wrap"
+          gap={6}
+        >
+          <LuxButton
+            variant={voted ? "outline" : "primary"}
+            onClick={handleUpvote}
+            disabled={voted || upvoting}
+            _disabled={{ opacity: 1, cursor: "default" }}
+          >
+            ✦ {voted ? "Carried" : "Carry This Word"} &nbsp;·&nbsp; {word.upvotes}
+          </LuxButton>
+          <Flex gap={8} align="center">
+            {canEdit(id) && <TextLink to={`/words/${id}/edit`}>Edit Entry</TextLink>}
+            <TextLink to="/add">Coin Your Own</TextLink>
           </Flex>
-        </Box>
+        </Flex>
       </Container>
+
+      {others.length > 0 && (
+        <Box bg={C.ivory} borderTop={`1px solid ${C.line}`} py={{ base: 16, md: 24 }}>
+          <Container maxW="1200px" px={{ base: 5, md: 8 }}>
+            <SectionTitle eyebrow="Keep Browsing" title="More from the Purse" />
+            <Grid templateColumns={{ base: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" }} gap={{ base: 6, md: 8 }} mt={12}>
+              {others.map(w => <WordCard key={w.id} word={w} />)}
+            </Grid>
+            <Flex justify="center" mt={12}>
+              <LuxButton variant="outline" to="/">View the Full Collection</LuxButton>
+            </Flex>
+          </Container>
+        </Box>
+      )}
     </Box>
   )
 }
