@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  Word Purse share image (1200x630). To regenerate public/og-image.jpg, from client/ run:
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+    --allow-file-access-from-files --window-size=1200,630 --screenshot=/tmp/og.png "file://$PWD/brand/og-image.html"
+  sips -s format jpeg -s formatOptions 88 /tmp/og.png --out public/og-image.jpg
+-->
+<style>
+  @font-face { font-family: "Playfair"; font-weight: 400; font-style: italic; src: url(../node_modules/@fontsource/playfair-display/files/playfair-display-latin-400-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Playfair"; font-weight: 700; font-style: normal; src: url(../node_modules/@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Lato"; font-weight: 700; font-style: normal; src: url(../node_modules/@fontsource/lato/files/lato-latin-700-normal.woff2) format("woff2"); }
+  html, body { margin: 0; padding: 0; }
+</style>
+<style>
+  .card {
+    width: 1200px; height: 630px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #F19A3C 0%, #E8841A 42%, #D06F18 100%);
+    color: #FFFDF9;
+  }
+  .sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 55% 85% at 15% -10%, rgba(255,255,255,0.30), transparent 60%),
+      radial-gradient(ellipse 45% 60% at 100% 115%, rgba(90,30,0,0.28), transparent 70%);
+  }
+  .text { position: absolute; left: 86px; top: 0; bottom: 18px; width: 610px; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow { font-family: "Lato"; font-weight: 700; font-size: 17px; letter-spacing: 6px; text-transform: uppercase; color: rgba(255,253,249,0.9); }
+  .eyebrow span { color: #FFF1D6; margin: 0 10px; }
+  h1 {
+    font-family: "Playfair"; font-weight: 700; font-size: 112px; line-height: 0.98; letter-spacing: -1px;
+    margin: 30px 0 30px; text-shadow: 0 3px 22px rgba(120,42,0,0.28);
+  }
+  h1 em { font-weight: 400; font-style: italic; }
+  .sub { font-family: "Playfair"; font-style: italic; font-size: 33px; line-height: 1.3; color: rgba(255,253,249,0.95); }
+  .url { margin-top: 38px; font-family: "Lato"; font-weight: 700; font-size: 18px; letter-spacing: 6px; text-transform: uppercase; color: #FFFDF9; display: flex; align-items: center; gap: 16px; }
+  .url::before { content: ""; width: 46px; height: 2px; background: rgba(255,253,249,0.8); }
+
+  .pedestal {
+    position: absolute; right: 70px; top: 82px; width: 448px; height: 448px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #FAF6EE 45%, #EFDFC2 100%);
+    box-shadow: 0 36px 70px rgba(110,45,0,0.40), inset 0 -12px 32px rgba(201,168,76,0.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pedestal::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; border: 2px dashed rgba(201,168,76,0.85); }
+  .pedestal svg { width: 72%; margin-top: -4%; }
+
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #2C1810; border-top: 2px solid #C9A84C; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="sheen"></div>
+  <div class="text">
+    <div class="eyebrow">Word Purse<span>✦</span>Maison of Invented Words</div>
+    <h1>Words worth<br><em>carrying.</em></h1>
+    <div class="sub">A stylish little home for invented words.</div>
+    <div class="url">wordpurse.com</div>
+  </div>
+  <div class="pedestal">
+    <svg viewBox="0 0 400 440" aria-hidden="true">
+      <g fill="#C9A84C" opacity="0.85">
+        <path d="M42,75 L44.9,85.1 L55,88 L44.9,90.9 L42,101 L39.1,90.9 L29,88 L39.1,85.1 Z"/>
+        <path d="M358,63 L360,70 L367,72 L360,74 L358,81 L356,74 L349,72 L356,70 Z"/>
+        <path d="M33,263 L36.3,274.7 L48,278 L36.3,281.3 L33,293 L29.7,281.3 L18,278 L29.7,274.7 Z"/>
+        <path d="M372,325 L373.5,330.5 L379,332 L373.5,333.5 L372,339 L370.5,333.5 L365,332 L370.5,330.5 Z"/>
+        <path d="M46,367 L48.4,375.6 L57,378 L48.4,380.4 L46,389 L43.6,380.4 L35,378 L43.6,375.6 Z"/>
+        <path d="M344,378 L346.2,385.8 L354,388 L346.2,390.2 L344,398 L341.8,390.2 L334,388 L341.8,385.8 Z"/>
+        <path d="M200,7 L202,14 L209,16 L202,18 L200,25 L198,18 L191,16 L198,14 Z"/>
+      </g>
+      <rect x="77" y="149" width="260" height="195" rx="12" fill="#A85C0A" opacity="0.28"/>
+      <path d="M 138,143 C 112,28 200,25 187,143" stroke="#2C1810" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M 138,143 C 112,28 200,25 187,143" stroke="#CC6D0D" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M 138,143 C 112,28 200,25 187,143" stroke="#FAF6EE" stroke-width="1.5" fill="none" stroke-dasharray="5,4" stroke-linecap="round"/>
+      <path d="M 218,143 C 208,25 292,28 268,143" stroke="#2C1810" stroke-width="18" fill="none" stroke-linecap="round"/>
+      <path d="M 218,143 C 208,25 292,28 268,143" stroke="#CC6D0D" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M 218,143 C 208,25 292,28 268,143" stroke="#FAF6EE" stroke-width="1.5" fill="none" stroke-dasharray="5,4" stroke-linecap="round"/>
+      <rect x="71" y="141" width="260" height="195" rx="12" fill="#E8841A" stroke="#2C1810" stroke-width="2.5"/>
+      <rect x="68" y="132" width="266" height="92" rx="10" fill="#CC6D0D" stroke="#2C1810" stroke-width="2.5"/>
+      <rect x="82" y="146" width="238" height="64" rx="5" fill="none" stroke="#FAF6EE" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <path d="M 191,180 A 9,9 0 0,1 209,180" stroke="#C9A84C" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="187" y="178" width="26" height="20" rx="4" fill="#C9A84C" stroke="#2C1810" stroke-width="1.2"/>
+      <circle cx="200" cy="187" r="3.5" fill="#7A4A10"/>
+      <rect x="198.5" y="187" width="3" height="5" rx="1" fill="#7A4A10"/>
+      <rect x="85" y="242" width="232" height="86" rx="5" fill="none" stroke="#FAF6EE" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.85"/>
+      <ellipse cx="148" cy="143" rx="8" ry="5" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <ellipse cx="255" cy="143" rx="8" ry="5" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <circle cx="87" cy="328" r="5.5" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <circle cx="315" cy="328" r="5.5" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <circle cx="87" cy="150" r="4" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <circle cx="315" cy="150" r="4" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <path d="M 302,138 C 295,128 283,130 290,137 C 285,130 285,118 292,124 Z" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <path d="M 302,138 C 309,128 321,130 314,137 C 319,130 319,118 312,124 Z" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+      <circle cx="302" cy="137" r="3.5" fill="#C9A84C" stroke="#2C1810" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="band"></div>
+</div>
+</body>
+</html>

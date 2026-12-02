@@ -134,7 +134,8 @@ New and edited words need `term`, `definition`, and `submitted_by`. `example_sen
 ```
 word-purse/
 ├── client/                    # React + Vite frontend
-│   ├── public/                # Favicon and social share image
+│   ├── brand/                 # Sources for the app icon and share image
+│   ├── public/                # Favicons, app icons, share image (`npm run icons` rebuilds the icons)
 │   └── src/
 │       ├── api/words.js       # API calls + edit-key storage
 │       ├── components/        # NavBar, Footer, WordCard, SearchBar, PurseIllustration
