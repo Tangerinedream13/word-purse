@@ -1,0 +1,70 @@
+# Custom Semgrep rules for Word Purse. Each one locks in a protection the code
+# already has, so a future change can't quietly undo it. Run locally with:
+#   uvx semgrep scan --config .semgrep/ --error
+rules:
+  - id: word-purse-no-raw-html
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Word Purse displays text that visitors submitted. Rendering it as raw HTML
+      would let a submitted word run scripts in other people's browsers (XSS).
+      Render it as JSX text instead.
+    pattern-either:
+      - pattern: <$EL dangerouslySetInnerHTML={$X} />
+      - pattern: <$EL dangerouslySetInnerHTML={$X}>$...BODY</$EL>
+      - pattern: $NODE.innerHTML = $X
+      - pattern: $NODE.outerHTML = $X
+      - pattern: document.write(...)
+
+  - id: word-purse-sql-from-strings
+    languages: [go]
+    severity: ERROR
+    message: >-
+      SQL built by formatting or joining strings can be hijacked (SQL injection).
+      Keep the query a constant and pass values as $1, $2 ... arguments.
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$METHOD(fmt.Sprintf(...), ...)
+          - pattern: $DB.$METHOD($A + $B, ...)
+          - pattern: |
+              $Q := fmt.Sprintf(...)
+              ...
+              $DB.$METHOD($Q, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(Query|QueryRow|Exec|QueryContext|QueryRowContext|ExecContext|Prepare)$
+
+  - id: word-purse-secret-compare-constant-time
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Comparing a token or hash with == or != leaks timing information an
+      attacker can use to guess it. Use subtle.ConstantTimeCompare.
+    patterns:
+      - pattern-either:
+          - pattern: $A == $B
+          - pattern: $A != $B
+      - metavariable-regex:
+          metavariable: $A
+          regex: (?i).*(token|hash|secret|password).*
+      - pattern-not: $A == ""
+      - pattern-not: $A != ""
+      - pattern-not: $A == nil
+      - pattern-not: $A != nil
+      # Comparing against a number (e.g. a length) isn't comparing a secret.
+      - metavariable-regex:
+          metavariable: $B
+          regex: ^[^0-9].*
+
+  - id: word-purse-no-hardcoded-admin-token
+    languages: [go]
+    severity: ERROR
+    message: >-
+      The admin token must come from the ADMIN_TOKEN environment variable,
+      never from a value written into the code.
+    pattern-either:
+      - pattern: NewWordHandler($DB, "...")
+      - pattern: |
+          $T := "..."
+          ...
+          NewWordHandler($DB, $T)
