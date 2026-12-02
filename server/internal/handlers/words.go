@@ -8,18 +8,21 @@ import (
 	"encoding/hex"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"word-purse/server/internal/middleware"
 	"word-purse/server/internal/models"
 )
 
 type WordHandler struct {
 	db         *sql.DB
 	adminToken string
+	carried    *middleware.RecentSet // "ip|wordID" for carries in the last day
 }
 
 func NewWordHandler(db *sql.DB, adminToken string) *WordHandler {
-	return &WordHandler{db: db, adminToken: adminToken}
+	return &WordHandler{db: db, adminToken: adminToken, carried: middleware.NewRecentSet(24 * time.Hour)}
 }
 
 func newEditToken() (token, hash string, err error) {
@@ -189,8 +192,15 @@ func (h *WordHandler) UpdateWord(c *gin.Context) {
 	c.JSON(http.StatusOK, w)
 }
 
+// UpvoteWord "carries" a word. Each visitor counts once per word per day, so a
+// script can't pile up carries to rig the Word of the Moment; a repeat carry
+// returns the word unchanged.
 func (h *WordHandler) UpvoteWord(c *gin.Context) {
 	id := c.Param("id")
+	if !h.carried.FirstTime(middleware.ClientIP(c) + "|" + id) {
+		h.GetWord(c)
+		return
+	}
 	var w models.Word
 	err := h.db.QueryRow(`
 		UPDATE words SET upvotes = upvotes + 1

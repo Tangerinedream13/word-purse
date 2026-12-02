@@ -116,6 +116,37 @@ New and edited words need `term`, `definition`, and `submitted_by`. `example_sen
 
 ---
 
+## Security
+
+**Rate limits.** Each visitor IP gets a burst allowance, then one request per interval. Limits are kept in memory, so they reset when the API restarts.
+
+| What | Burst | Then |
+|------|-------|------|
+| Any API request | 60 | 10 per second |
+| Add a word | 5 | 3 per minute |
+| Edit a word | 10 | 12 per minute |
+| Carry a word | 20 | 30 per minute |
+
+Each visitor can also carry a given word only once a day, so scripts can't rig the Word of the Moment. Over the limit, the API answers `429` with a `Retry-After` header. The visitor's IP comes from the last `X-Forwarded-For` entry, which Railway sets, so a forged header can't dodge the limit.
+
+**Automated checks** ([`.github/workflows/security.yml`](.github/workflows/security.yml)) run on every push and pull request, and weekly:
+- **Semgrep:** public rule packs for Go, React, JavaScript, and leaked secrets, plus Word Purse's own rules in [`.semgrep/`](.semgrep/word-purse.yml). Those rules block raw-HTML rendering (XSS), SQL built from strings (injection), `==` on tokens (timing attacks), and a hardcoded admin token.
+- **govulncheck:** known vulnerabilities in Go and in Go dependencies the code actually calls.
+- **npm audit:** high or critical vulnerabilities in frontend packages.
+- **Go tests** (with the race detector) and **ESLint**.
+
+**Dependabot** ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull requests to update Go, npm, and GitHub Actions dependencies.
+
+To run the same checks locally:
+
+```bash
+uvx semgrep scan --error --config p/golang --config p/react --config p/javascript --config p/secrets --config .semgrep/
+(cd server && go test -race ./... && go run golang.org/x/vuln/cmd/govulncheck@latest ./...)
+(cd client && npm run lint && npm audit --audit-level=high)
+```
+
+---
+
 ## Deployment
 
 **Frontend → Cloudflare.** Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The workflow builds the client with `VITE_API_URL=https://api.wordpurse.com` and deploys `client/dist` as static assets using [`wrangler.toml`](wrangler.toml). Unknown paths fall back to the app, so links like `/words/:id` load directly. The workflow needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.

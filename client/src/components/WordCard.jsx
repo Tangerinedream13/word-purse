@@ -22,8 +22,9 @@ export default function WordCard({ word, onUpvote }) {
     if (voted || upvoting) return
     setUpvoting(true)
     try {
-      await upvoteWord(word.id)
-      setLocalUpvotes(v => v + 1)
+      // The server counts one carry per visitor per word per day, so show its count.
+      const updated = await upvoteWord(word.id)
+      setLocalUpvotes(updated.upvotes)
       setVoted(true)
       onUpvote?.()
     } catch {
