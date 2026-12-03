@@ -6,9 +6,11 @@
 #     fonts and images may also be data: URLs (Vite inlines small font files into the CSS)
 #   styles: this site, plus inline styles (Chakra UI injects its CSS at runtime)
 #   network calls: this site and the API
+#   exception: Cloudflare Web Analytics, which Cloudflare injects into every page
+#     (its script from static.cloudflareinsights.com, its reports to cloudflareinsights.com)
 #   nobody may put the site in a frame (clickjacking)
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.wordpurse.com; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.wordpurse.com https://cloudflareinsights.com; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

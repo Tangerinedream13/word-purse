@@ -81,7 +81,7 @@ Everything a browser sends is untrusted. The API validates every request itself.
 *Getting a submitted word to run code in other visitors' browsers.*
 
 - React renders all user text as text, never HTML. A custom Semgrep rule fails the build if anyone adds `dangerouslySetInnerHTML`, `innerHTML`, or `document.write`.
-- **Content-Security-Policy** on the site ([`_headers`](client/public/_headers)): scripts only from wordpurse.com and no inline scripts, so even an injected `<script>` wouldn't run. Network calls are limited to the site and the API, and framing is forbidden.
+- **Content-Security-Policy** on the site ([`_headers`](client/public/_headers)): scripts only from wordpurse.com and no inline scripts, so even an injected `<script>` wouldn't run. Network calls are limited to the site and the API, and framing is forbidden. The one exception is Cloudflare Web Analytics, which Cloudflare injects into every page; its script and reporting endpoints are allowed by name.
 
 ### 8. SQL injection
 - Every query is a constant string with `$1`-style parameters. A custom Semgrep rule fails the build on SQL built with `fmt.Sprintf` or `+`.
