@@ -33,6 +33,9 @@ rules:
       - metavariable-regex:
           metavariable: $METHOD
           regex: ^(Query|QueryRow|Exec|QueryContext|QueryRowContext|ExecContext|Prepare)$
+      # Joining only fixed strings and constants (e.g. a shared column list) is
+      # safe: Semgrep folds those into one constant string, which this allows.
+      - pattern-not: $DB.$METHOD("...", ...)
 
   - id: word-purse-secret-compare-constant-time
     languages: [go]
@@ -63,8 +66,9 @@ rules:
       The admin token must come from the ADMIN_TOKEN environment variable,
       never from a value written into the code.
     pattern-either:
-      - pattern: NewWordHandler($DB, "...")
+      - pattern: auth.NewAdmin("...")
+      - pattern: NewAdmin("...")
       - pattern: |
           $T := "..."
           ...
-          NewWordHandler($DB, $T)
+          auth.NewAdmin($T)

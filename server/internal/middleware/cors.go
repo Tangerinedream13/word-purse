@@ -18,9 +18,11 @@ func CORS() gin.HandlerFunc {
 	}
 
 	return cors.New(cors.Config{
-		AllowOrigins:     allowedOrigins,
-		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders:     []string{"Origin", "Content-Type", "X-Edit-Token"},
+		AllowOrigins: allowedOrigins,
+		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Origin", "Content-Type", "X-Edit-Token", "X-Requested-With"},
+		// Needed for the admin session cookie. Safe because AllowOrigins is an
+		// explicit list, never "*".
 		AllowCredentials: true,
 	})
 }

@@ -57,6 +57,39 @@ func Migrate(db *sql.DB) {
 
 	CREATE INDEX IF NOT EXISTS idx_words_term ON words (LOWER(term));
 	CREATE INDEX IF NOT EXISTS idx_words_created_at ON words (created_at DESC);
+
+	-- Hidden words (reported enough times, awaiting admin review) are invisible
+	-- to everyone but the admin.
+	ALTER TABLE words ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT false;
+
+	-- Length limits, mirroring models.Max*. NOT VALID: enforced for new and
+	-- edited rows without re-checking old ones, so a deploy can never fail here.
+	DO $$
+	BEGIN
+		IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'words_field_lengths') THEN
+			ALTER TABLE words ADD CONSTRAINT words_field_lengths CHECK (
+				char_length(term) <= 60
+				AND char_length(definition) <= 1000
+				AND char_length(example_sentence) <= 500
+				AND char_length(origin_story) <= 1000
+				AND char_length(submitted_by) <= 60
+			) NOT VALID;
+		END IF;
+	END $$;
+
+	CREATE TABLE IF NOT EXISTS reports (
+		id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		word_id       UUID NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+		reason        TEXT NOT NULL DEFAULT '' CHECK (char_length(reason) <= 500),
+		-- Keyed hash of the reporter's IP: counts distinct reporters without
+		-- storing anyone's address.
+		reporter_hash TEXT NOT NULL,
+		created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+		resolved_at   TIMESTAMPTZ
+	);
+	-- One open report per reporter per word.
+	CREATE UNIQUE INDEX IF NOT EXISTS reports_one_open_per_reporter
+		ON reports (word_id, reporter_hash) WHERE resolved_at IS NULL;
 	`
 
 	if _, err := db.Exec(query); err != nil {
