@@ -210,7 +210,7 @@ export default function AddWordPage() {
                   value={form.pronunciation}
                   onChange={e => update("pronunciation", e.target.value)}
                   maxLength={LIMITS.pronunciation}
-                  placeholder="e.g. tuh-pies"
+                  placeholder="e.g. VEL-ih-kor"
                   h="52px"
                   {...inputStyle}
                   fontFamily={SERIF}

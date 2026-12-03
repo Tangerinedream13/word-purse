@@ -5,7 +5,7 @@ import { C, SERIF } from "./tokens"
 const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window
 
 // Reads the respelling aloud with the browser's built-in voice (no network).
-// Hyphens become pauses: "tuh-pies" is spoken as "tuh pies".
+// Hyphens become pauses: "TUH-peez" is spoken as "TUH peez".
 function speak(text, onEnd) {
   window.speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(text.replace(/[-–·]+/g, " "))
@@ -16,7 +16,7 @@ function speak(text, onEnd) {
   window.speechSynthesis.speak(u)
 }
 
-// Dictionary-style pronunciation, e.g. "/ tuh-pies /", with an optional
+// Dictionary-style pronunciation, e.g. "/ TUH-peez /", with an optional
 // "Hear it" button. Renders nothing when the word has no pronunciation.
 export default function Pronunciation({ text, size = "md", color = C.cognac, withAudio = true, ...rest }) {
   const [speaking, setSpeaking] = useState(false)
