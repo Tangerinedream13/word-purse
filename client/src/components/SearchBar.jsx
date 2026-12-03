@@ -1,5 +1,6 @@
 import { Box, Input } from "@chakra-ui/react"
 import { C, SERIF } from "./tokens"
+import { LIMITS } from "../api/limits"
 
 export default function SearchBar({ value, onChange, placeholder = "Search the purse…" }) {
   return (
@@ -23,6 +24,7 @@ export default function SearchBar({ value, onChange, placeholder = "Search the p
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="Search words"
+        maxLength={LIMITS.search}
         pl="34px"
         pr="4px"
         h="54px"

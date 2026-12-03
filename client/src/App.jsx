@@ -1,4 +1,5 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import { syncAdminSession } from "./api/words"
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom"
 import NavBar from "./components/NavBar"
 import Footer from "./components/Footer"
@@ -17,6 +18,12 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  // Re-render once the admin session is checked, so Edit links reflect it.
+  const [, setAdminChecked] = useState(false)
+  useEffect(() => {
+    syncAdminSession().finally(() => setAdminChecked(true))
+  }, [])
+
   return (
     <BrowserRouter>
       <ScrollToTop />

@@ -35,7 +35,7 @@ export default function PurseIllustration({ size = 300 }) {
     <svg
       viewBox="0 0 400 440"
       width={size}
-      height={fluid ? "auto" : Math.round(size * 1.1)}
+      height={fluid ? undefined : Math.round(size * 1.1)}
       aria-label="Illustrated Birkin bag"
       role="img"
       style={{ display: "block" }}

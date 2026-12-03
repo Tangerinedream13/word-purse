@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom"
 import { Box, Container, Text, Flex, Grid, Spinner } from "@chakra-ui/react"
 import { getWord, upvoteWord, listWords, canEdit } from "../api/words"
 import WordCard from "../components/WordCard"
+import ReportWord from "../components/ReportWord"
 import { C, SERIF } from "../components/tokens"
 import { Eyebrow, Ornament, SectionTitle, LuxButton, TextLink, CenteredMessage } from "../components/ui"
 
@@ -113,6 +114,13 @@ export default function WordDetailPage() {
 
       {/* Entry */}
       <Container maxW="740px" px={6} py={{ base: 14, md: 20 }}>
+        {word.hidden && (
+          <Box bg="#FFF4E6" borderLeft={`3px solid ${C.orange}`} px={5} py={4} mb={12}>
+            <Text fontSize="0.92rem" color="#B05600">
+              Hidden after visitor reports. Only you can see it. Review it on the <TextLink to="/admin" color="#B05600">admin page</TextLink>.
+            </Text>
+          </Box>
+        )}
         <Eyebrow>Definition</Eyebrow>
         <Text className="drop-cap" fontSize={{ base: "1.12rem", md: "1.28rem" }} lineHeight="1.9" color={C.brown} mt={5}>
           {word.definition}
@@ -170,6 +178,8 @@ export default function WordDetailPage() {
             <TextLink to="/add">Coin Your Own</TextLink>
           </Flex>
         </Flex>
+
+        <ReportWord key={id} wordId={id} />
       </Container>
 
       {others.length > 0 && (

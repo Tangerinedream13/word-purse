@@ -2,16 +2,23 @@ import { useState, useEffect } from "react"
 import { Box, Container, Text, Flex, Input, Textarea, Stack, Grid, Spinner } from "@chakra-ui/react"
 import { useNavigate, useParams } from "react-router-dom"
 import { createWord, updateWord, getWord, canEdit } from "../api/words"
+import { LIMITS } from "../api/limits"
 import PurseIllustration from "../components/PurseIllustration"
 import { C, SERIF } from "../components/tokens"
 import { Eyebrow, Ornament, LuxButton, TextLink, CenteredMessage } from "../components/ui"
 
-function Field({ label, hint, required, children }) {
+function Field({ label, hint, required, value, max, children }) {
+  const near = max && value.length > max * 0.85
   return (
     <Box as="label" display="block">
       <Flex align="baseline" gap={1.5} mb={1.5}>
         <Eyebrow color={C.saddle} fontSize="0.66rem">{label}</Eyebrow>
         {required && <Text fontSize="0.8rem" color={C.orange} lineHeight="1">*</Text>}
+        {max && (
+          <Text ml="auto" fontSize="0.72rem" color={near ? C.orange : C.cognac} opacity={near ? 1 : 0.6} aria-live="polite">
+            {value.length} / {max}
+          </Text>
+        )}
       </Flex>
       {hint && (
         <Text fontFamily={SERIF} fontStyle="italic" fontSize="0.92rem" color={C.cognac} mb={3}>
@@ -181,10 +188,11 @@ export default function AddWordPage() {
             py={{ base: 10, md: 14 }}
           >
             <Stack gap={9}>
-              <Field label="The Word" required hint="Your invented term. Make it unforgettable.">
+              <Field label="The Word" value={form.term} max={LIMITS.term} required hint="Your invented term. Make it unforgettable.">
                 <Input
                   value={form.term}
                   onChange={e => update("term", e.target.value)}
+                  maxLength={LIMITS.term}
                   placeholder="e.g. vellichor"
                   required
                   h="62px"
@@ -195,10 +203,11 @@ export default function AddWordPage() {
                 />
               </Field>
 
-              <Field label="Definition" required hint="What does it mean? Be specific, poetic, or both.">
+              <Field label="Definition" value={form.definition} max={LIMITS.definition} required hint="What does it mean? Be specific, poetic, or both.">
                 <Textarea
                   value={form.definition}
                   onChange={e => update("definition", e.target.value)}
+                  maxLength={LIMITS.definition}
                   placeholder="The strange wistfulness of used bookshops…"
                   required
                   rows={4}
@@ -209,10 +218,11 @@ export default function AddWordPage() {
                 />
               </Field>
 
-              <Field label="Use It in a Sentence" hint="Show the word living in the wild.">
+              <Field label="Use It in a Sentence" value={form.example_sentence} max={LIMITS.example_sentence} hint="Show the word living in the wild.">
                 <Textarea
                   value={form.example_sentence}
                   onChange={e => update("example_sentence", e.target.value)}
+                  maxLength={LIMITS.example_sentence}
                   placeholder="She felt a deep vellichor in the dusty aisles of the bookshop."
                   rows={3}
                   resize="vertical"
@@ -225,10 +235,11 @@ export default function AddWordPage() {
                 />
               </Field>
 
-              <Field label="Origin Story" hint="How did this word come to you? (optional)">
+              <Field label="Origin Story" value={form.origin_story} max={LIMITS.origin_story} hint="How did this word come to you? (optional)">
                 <Textarea
                   value={form.origin_story}
                   onChange={e => update("origin_story", e.target.value)}
+                  maxLength={LIMITS.origin_story}
                   placeholder="Coined on a rainy afternoon when no existing word would do…"
                   rows={3}
                   resize="vertical"
@@ -238,10 +249,11 @@ export default function AddWordPage() {
                 />
               </Field>
 
-              <Field label="Your Name" required hint="Who gets credit for this gem?">
+              <Field label="Your Name" value={form.submitted_by} max={LIMITS.submitted_by} required hint="Who gets credit for this gem?">
                 <Input
                   value={form.submitted_by}
                   onChange={e => update("submitted_by", e.target.value)}
+                  maxLength={LIMITS.submitted_by}
                   placeholder="e.g. Margaux"
                   required
                   h="52px"
