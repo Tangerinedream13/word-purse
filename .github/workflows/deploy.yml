@@ -31,3 +31,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The action defaults to wrangler 3, which uploads client/public/_headers
+          # as a plain file instead of applying it. Wrangler 4 applies the
+          # security headers. "4" installs the latest 4.x on each deploy.
+          wranglerVersion: "4"
