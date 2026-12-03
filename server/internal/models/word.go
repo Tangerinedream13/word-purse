@@ -11,6 +11,7 @@ import (
 type Word struct {
 	ID              string    `json:"id" db:"id"`
 	Term            string    `json:"term" db:"term"`
+	Pronunciation   string    `json:"pronunciation" db:"pronunciation"`
 	Definition      string    `json:"definition" db:"definition"`
 	ExampleSentence string    `json:"example_sentence" db:"example_sentence"`
 	OriginStory     string    `json:"origin_story" db:"origin_story"`
@@ -32,6 +33,7 @@ type UpdateWordRequest = CreateWordRequest
 
 type CreateWordRequest struct {
 	Term            string `json:"term"`
+	Pronunciation   string `json:"pronunciation"`
 	Definition      string `json:"definition"`
 	ExampleSentence string `json:"example_sentence"`
 	OriginStory     string `json:"origin_story"`
@@ -42,6 +44,7 @@ type CreateWordRequest struct {
 // and the database enforces them too (see db.Migrate).
 const (
 	MaxTerm            = 60
+	MaxPronunciation   = 60
 	MaxDefinition      = 1000
 	MaxExampleSentence = 500
 	MaxOriginStory     = 1000
@@ -60,6 +63,7 @@ type field struct {
 func (r *CreateWordRequest) fields() []field {
 	return []field{
 		{"The word", &r.Term, MaxTerm, true},
+		{"The pronunciation", &r.Pronunciation, MaxPronunciation, false},
 		{"The definition", &r.Definition, MaxDefinition, true},
 		{"The example sentence", &r.ExampleSentence, MaxExampleSentence, false},
 		{"The origin story", &r.OriginStory, MaxOriginStory, false},
@@ -81,7 +85,7 @@ func (r *CreateWordRequest) Normalize() error {
 
 // Texts returns every user-written field, for content checks.
 func (r *CreateWordRequest) Texts() []string {
-	return []string{r.Term, r.Definition, r.ExampleSentence, r.OriginStory, r.SubmittedBy}
+	return []string{r.Term, r.Pronunciation, r.Definition, r.ExampleSentence, r.OriginStory, r.SubmittedBy}
 }
 
 // CheckText validates one already-trimmed piece of user text.

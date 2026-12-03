@@ -77,6 +77,16 @@ func Migrate(db *sql.DB) {
 		END IF;
 	END $$;
 
+	-- How to say the word, spelled out (e.g. "tuh-pies"). Optional.
+	ALTER TABLE words ADD COLUMN IF NOT EXISTS pronunciation TEXT NOT NULL DEFAULT '';
+	DO $$
+	BEGIN
+		IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'words_pronunciation_length') THEN
+			ALTER TABLE words ADD CONSTRAINT words_pronunciation_length
+				CHECK (char_length(pronunciation) <= 60) NOT VALID;
+		END IF;
+	END $$;
+
 	CREATE TABLE IF NOT EXISTS reports (
 		id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 		word_id       UUID NOT NULL REFERENCES words(id) ON DELETE CASCADE,

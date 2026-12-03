@@ -15,6 +15,7 @@ Think Urban Dictionary, but stylish (and never x-rated). Think a Birkin bag, but
 ## Features
 
 - **Coin a word** with a definition, an example sentence, and an origin story. No account needed.
+- **Say it right:** add a pronunciation (like *TUH-peez*). It appears under the word, with a **Hear it** button that reads it aloud using the browser's built-in voice.
 - **Browse and search** the collection by term or definition.
 - **Carry a word** (upvote it). The most-carried word is featured as the *Word of the Moment*.
 - **Edit your own words** from the browser you added them in.
@@ -128,7 +129,7 @@ The site owner signs in at **`/admin`** (not linked anywhere) with the `ADMIN_TO
 
 Requests that a cookie could authorize (edits, sign-in/out, and admin actions) must include `X-Requested-With: WordPurse`, a CSRF guard. Admin requests must send cookies (`credentials: "include"`).
 
-**Field limits** (characters): `term` 60, `definition` 1000, `example_sentence` 500, `origin_story` 1000, `submitted_by` 60, report `reason` 500, search 100. `term`, `definition`, and `submitted_by` are required, and terms must be unique. Request bodies are capped at 16 KB.
+**Field limits** (characters): `term` 60, `pronunciation` 60, `definition` 1000, `example_sentence` 500, `origin_story` 1000, `submitted_by` 60, report `reason` 500, search 100. `term`, `definition`, and `submitted_by` are required; the rest are optional. Terms must be unique. Request bodies are capped at 16 KB.
 
 ---
 

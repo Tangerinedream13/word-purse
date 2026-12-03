@@ -4,6 +4,7 @@ import { Box, Container, Text, Flex, Grid, Spinner } from "@chakra-ui/react"
 import { getWord, upvoteWord, listWords, canEdit } from "../api/words"
 import WordCard from "../components/WordCard"
 import ReportWord from "../components/ReportWord"
+import Pronunciation from "../components/Pronunciation"
 import { C, SERIF } from "../components/tokens"
 import { Eyebrow, Ornament, SectionTitle, LuxButton, TextLink, CenteredMessage } from "../components/ui"
 
@@ -102,6 +103,7 @@ export default function WordDetailPage() {
             >
               {word.term}
             </Text>
+            <Pronunciation text={word.pronunciation} size="lg" justify="center" mt={5} />
             <Ornament my={8} />
             <Eyebrow color={C.cognac} letterSpacing="0.22em" fontSize="0.68rem">
               Coined by <Box as="span" color={C.choc}>{word.submitted_by}</Box>

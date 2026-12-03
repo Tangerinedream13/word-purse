@@ -4,6 +4,7 @@ import { useState } from "react"
 import { upvoteWord } from "../api/words"
 import { C, SERIF } from "./tokens"
 import { Eyebrow } from "./ui"
+import Pronunciation from "./Pronunciation"
 
 const clamp = lines => ({
   display: "-webkit-box",
@@ -82,6 +83,7 @@ export default function WordCard({ word, onUpvote }) {
         <Text as="h3" fontFamily={SERIF} fontSize="1.9rem" fontWeight="700" lineHeight="1.1" color={C.choc} wordBreak="break-word">
           {word.term}
         </Text>
+        <Pronunciation text={word.pronunciation} size="sm" withAudio={false} mt={1.5} />
 
         <Box className="card-rule" w="36px" h="2px" bg={C.orange} my={5} />
 

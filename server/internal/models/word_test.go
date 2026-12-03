@@ -31,6 +31,7 @@ func TestNormalizeRejects(t *testing.T) {
 		"sentence too long":       func(r *CreateWordRequest) { r.ExampleSentence = strings.Repeat("a", MaxExampleSentence+1) },
 		"origin too long":         func(r *CreateWordRequest) { r.OriginStory = strings.Repeat("a", MaxOriginStory+1) },
 		"name too long":           func(r *CreateWordRequest) { r.SubmittedBy = strings.Repeat("a", MaxSubmittedBy+1) },
+		"pronunciation too long":  func(r *CreateWordRequest) { r.Pronunciation = strings.Repeat("a", MaxPronunciation+1) },
 		"NUL byte":                func(r *CreateWordRequest) { r.Definition = "bad\x00text" },
 		"other control character": func(r *CreateWordRequest) { r.Term = "bell\x07" },
 		"invalid UTF-8":           func(r *CreateWordRequest) { r.Term = "bad\xff" },

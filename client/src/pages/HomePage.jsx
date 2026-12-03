@@ -4,6 +4,7 @@ import { listWords, searchWords } from "../api/words"
 import WordCard from "../components/WordCard"
 import SearchBar from "../components/SearchBar"
 import PurseIllustration from "../components/PurseIllustration"
+import Pronunciation from "../components/Pronunciation"
 import { C, SERIF } from "../components/tokens"
 import { Eyebrow, Ornament, SectionTitle, LuxButton } from "../components/ui"
 
@@ -136,6 +137,7 @@ function FeaturedWord({ word }) {
           <Text fontFamily={SERIF} fontStyle="italic" fontSize={{ base: "2.7rem", md: "3.5rem" }} lineHeight="1.05" mt={5} wordBreak="break-word">
             {word.term}
           </Text>
+          <Pronunciation text={word.pronunciation} color={C.goldLight} mt={4} justify={{ base: "center", md: "flex-start" }} />
           <Eyebrow mt={7} color={C.goldLight} fontSize="0.64rem">
             ✦ Carried {word.upvotes} {word.upvotes === 1 ? "time" : "times"}
           </Eyebrow>

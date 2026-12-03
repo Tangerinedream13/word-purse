@@ -51,6 +51,7 @@ const HOUSE_RULES = [
 
 const EMPTY_FORM = {
   term: "",
+  pronunciation: "",
   definition: "",
   example_sentence: "",
   origin_story: "",
@@ -78,6 +79,7 @@ export default function AddWordPage() {
         if (ignore) return
         setForm({
           term: w.term,
+          pronunciation: w.pronunciation || "",
           definition: w.definition,
           example_sentence: w.example_sentence,
           origin_story: w.origin_story,
@@ -200,6 +202,20 @@ export default function AddWordPage() {
                   fontFamily={SERIF}
                   fontSize="1.5rem"
                   fontWeight="700"
+                />
+              </Field>
+
+              <Field label="How to Say It" value={form.pronunciation} max={LIMITS.pronunciation} hint="Spell it the way it sounds. Capitals for the stressed part, if it helps. (optional)">
+                <Input
+                  value={form.pronunciation}
+                  onChange={e => update("pronunciation", e.target.value)}
+                  maxLength={LIMITS.pronunciation}
+                  placeholder="e.g. tuh-pies"
+                  h="52px"
+                  {...inputStyle}
+                  fontFamily={SERIF}
+                  fontStyle="italic"
+                  fontSize="1.1rem"
                 />
               </Field>
 

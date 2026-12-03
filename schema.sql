@@ -7,6 +7,7 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE TABLE IF NOT EXISTS words (
     id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     term             TEXT NOT NULL,
+    pronunciation    TEXT NOT NULL DEFAULT '',     -- how to say it, e.g. "TUH-peez"
     definition       TEXT NOT NULL,
     example_sentence TEXT NOT NULL DEFAULT '',
     origin_story     TEXT NOT NULL DEFAULT '',
@@ -23,7 +24,8 @@ CREATE TABLE IF NOT EXISTS words (
         AND char_length(example_sentence) <= 500
         AND char_length(origin_story) <= 1000
         AND char_length(submitted_by) <= 60
-    )
+    ),
+    CONSTRAINT words_pronunciation_length CHECK (char_length(pronunciation) <= 60)
 );
 
 CREATE INDEX IF NOT EXISTS idx_words_term       ON words (LOWER(term));

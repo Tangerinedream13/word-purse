@@ -26,7 +26,7 @@ import (
 // A word is hidden for admin review once this many different visitors report it.
 const HideAfterReports = 3
 
-const wordColumns = `id, term, definition, example_sentence, origin_story, submitted_by, upvotes, created_at, hidden`
+const wordColumns = `id, term, pronunciation, definition, example_sentence, origin_story, submitted_by, upvotes, created_at, hidden`
 
 const crudeMessage = "Let's keep the purse classy: clever and cheeky is welcome, crude is not. Please reword and try again."
 
@@ -50,7 +50,7 @@ type scanner interface{ Scan(dest ...any) error }
 
 func scanWord(s scanner) (models.Word, error) {
 	var w models.Word
-	err := s.Scan(&w.ID, &w.Term, &w.Definition, &w.ExampleSentence, &w.OriginStory, &w.SubmittedBy, &w.Upvotes, &w.CreatedAt, &w.Hidden)
+	err := s.Scan(&w.ID, &w.Term, &w.Pronunciation, &w.Definition, &w.ExampleSentence, &w.OriginStory, &w.SubmittedBy, &w.Upvotes, &w.CreatedAt, &w.Hidden)
 	return w, err
 }
 
@@ -226,10 +226,10 @@ func (h *WordHandler) CreateWord(c *gin.Context) {
 	}
 
 	w, err := scanWord(h.db.QueryRow(`
-		INSERT INTO words (term, definition, example_sentence, origin_story, submitted_by, edit_token_hash)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		INSERT INTO words (term, definition, example_sentence, origin_story, submitted_by, edit_token_hash, pronunciation)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING `+wordColumns,
-		req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy, tokenHash))
+		req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy, tokenHash, req.Pronunciation))
 	if err != nil {
 		writeError(c, err, "failed to create word")
 		return
@@ -269,10 +269,10 @@ func (h *WordHandler) UpdateWord(c *gin.Context) {
 
 	w, err := scanWord(h.db.QueryRow(`
 		UPDATE words
-		SET term = $2, definition = $3, example_sentence = $4, origin_story = $5, submitted_by = $6
+		SET term = $2, definition = $3, example_sentence = $4, origin_story = $5, submitted_by = $6, pronunciation = $7
 		WHERE id = $1
 		RETURNING `+wordColumns,
-		id, req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy))
+		id, req.Term, req.Definition, req.ExampleSentence, req.OriginStory, req.SubmittedBy, req.Pronunciation))
 	if err == sql.ErrNoRows {
 		notFound(c)
 		return
